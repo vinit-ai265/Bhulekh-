@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+ <meta charset="UTF-8">
+ <title>मेरा निजी भूलेख पोर्टल</title>
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <style>
+ body { 
+ font-family: Arial, sans-serif; 
+ margin: 0; 
+ background-color: #f1f8e9; 
+ background-size: cover; 
+ background-position: center; 
+ background-attachment: fixed;
+ min-height: 100vh;
+ }
+ /* Login Screen */
+ #loginScreen { text-align: center; padding: 60px 20px; background: rgba(27, 94, 32, 0.92); color: white; min-height: 100vh; box-sizing: border-box; }
+ .box { background: white; color: #333; padding: 25px; border-radius: 12px; max-width: 340px; margin: auto; box-shadow: 0 6px 15px rgba(0,0,0,0.3); }
+ .box input { width: 90%; padding: 12px; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 15px; text-align: center; }
+ .box button { width: 95%; padding: 12px; font-size: 16px; background: #2e7d32; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+ /* Portal Screen */
+ #portalScreen { display: none; padding: 15px; max-width: 650px; margin: auto; }
+ .header { background: rgba(27, 94, 32, 0.92); color: white; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+ /* Live Alert Banner */
+ #alertBanner {
+ display: none;
+ background: #ffebee;
+ border: 2px solid #d32f2f;
+ color: #b71c1c;
+ padding: 12px;
+ border-radius: 8px;
+ margin-bottom: 15px;
+ box-shadow: 0 4px 10px rgba(211, 47, 47, 0.25);
+ }
+ #alertBanner h4 { margin: 0 0 5px 0; font-size: 15px; }
+ #alertBanner ul { margin: 5px 0 0 0; padding-left: 20px; font-size: 13px; font-weight: bold; }
+ /* Shayari Box */
+ .shayari-box {
+ background: rgba(255, 255, 255, 0.92);
+ border-left: 5px solid #2e7d32;
+ padding: 12px 15px;
+ border-radius: 8px;
+ margin-bottom: 15px;
+ box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+ text-align: center;
+ }
+ .shayari-text { font-style: italic; color: #1b5e20; font-size: 14px; font-weight: bold; margin: 0 0 8px 0; line-height: 1.5; }
+ .shayari-btn { background: #e8f5e9; color: #1b5e20; border: 1px solid #2e7d32; padding: 4px 10px; border-radius: 15px; font-size: 11px; cursor: pointer; font-weight: bold; }
+ /* In-App Viewer */
+ #viewerContainer {
+ display: none;
+ background: white;
+ border: 3px solid #1b5e20;
+ border-radius: 10px;
+ margin-bottom: 15px;
+ overflow: hidden;
+ box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+ }
+ .viewer-header {
+ background: #1b5e20;
+ color: white;
+ padding: 10px 15px;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ font-size: 14px;
+ font-weight: bold;
+ }
+ .close-viewer { background: #d32f2f; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+ #portalFrame { width: 100%; height: 450px; border: none; background: #fff; }
+ .viewer-note { background: #fff3e0; color: #e65100; font-size: 12px; padding: 8px; text-align: center; border-top: 1px solid #ffe0b2; }
+ /* Image Modal */
+ #imgModal {
+ display: none;
+ position: fixed;
+ z-index: 9999;
+ left: 0; top: 0;
+ width: 100%; height: 100%;
+ background: rgba(0,0,0,0.9);
+ text-align: center;
+ padding: 15px;
+ box-sizing: border-box;
+ overflow: auto;
+ }
+ #imgModal img { max-width: 100%; max-height: 82vh; border-radius: 8px; margin-top: 10px; border: 2px solid white; }
+ .modal-close { background: #d32f2f; color: white; border: none; padding: 10px 20px; font-size: 15px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+ .search-box { width: 100%; padding: 12px; font-size: 16px; border: 2px solid #2e7d32; border-radius: 8px; box-sizing: border-box; margin-bottom: 15px; background: rgba(255,255,255,0.95); }
+ .section-header {
+ background: rgba(255,255,255,0.92);
+ padding: 8px 12px;
+ border-radius: 6px;
+ color: #1b5e20;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ margin-bottom: 10px;
+ }
+ .section-header h3 { margin: 0; font-size: 16px; }
+ .all-pdf-btn { background: #d84315; color: white; border: none; padding: 6px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; }
+ .card { background: rgba(255, 255, 255, 0.95); padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.15); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+ .card-alert { border-left: 6px solid #d32f2f; background: #fff8f8; }
+ .info { flex: 1; }
+ .info h3 { margin: 0 0 5px 0; font-size: 15px; color: #1b5e20; }
+ .info span { font-size: 11px; background: #c8e6c9; padding: 3px 8px; border-radius: 4px; color: #1b5e20; font-weight: bold; display: inline-block; margin-bottom: 4px; }
+ .alert-badge { background: #d32f2f !important; color: white !important; animation: blink 1.5s infinite; }
+ .watch-badge { background: #fff3e0 !important; color: #e65100 !important; border: 1px solid #ffb74d; }
+ @keyframes blink { 50% { opacity: 0.7; } }
+ .info p { margin: 5px 0 0 0; font-size: 12px; color: #444; }
+ .action-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+ .btn { background: #2e7d32; color: white; padding: 8px 10px; border: none; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; }
+ .btn-ext { background: #1565c0; color: white; padding: 8px 10px; border: none; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; }
+ .pdf-btn { background: #c62828; color: white; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; cursor: pointer; font-weight: bold; }
+ .view-img-btn { background: #0277bd; color: white; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; cursor: pointer; font-weight: bold; }
+ .check-btn { background: #ef6c00; color: white; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; cursor: pointer; font-weight: bold; }
+ .toggle-alert-btn { background: #6a1b9a; color: white; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; cursor: pointer; font-weight: bold; }
+ .del-btn { background: #d32f2f; color: white; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; cursor: pointer; white-space: nowrap; }
+ .box-form { background: rgba(255, 255, 255, 0.95); padding: 15px; border-radius: 8px; margin-top: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.15); }
+ .box-form input[type="text"], .box-form input[type="url"], .box-form select, .box-form textarea { width: 100%; padding: 10px; margin: 5px 0 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-family: inherit; }
+ .file-upload-label { display: block; background: #e8f5e9; border: 2px dashed #2e7d32; color: #1b5e20; padding: 10px; text-align: center; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; margin-bottom: 10px; }
+ .add-btn { background: #1976d2; color: white; border: none; padding: 10px; width: 100%; border-radius: 5px; font-size: 15px; cursor: pointer; font-weight: bold; }
+ .rec-btn { background: #2e7d32; color: white; border: none; padding: 10px; width: 100%; border-radius: 5px; font-size: 15px; cursor: pointer; font-weight: bold; }
+ .pass-btn { background: #f57c00; color: white; border: none; padding: 10px; width: 100%; border-radius: 5px; font-size: 15px; cursor: pointer; font-weight: bold; }
+ .wp-controls { display: flex; gap: 10px; margin-top: 8px; }
+ .wp-add-btn { flex: 1; background: #6a1b9a; color: white; border: none; padding: 10px; border-radius: 5px; font-size: 14px; cursor: pointer; font-weight: bold; }
+ .wp-del-btn { flex: 1; background: #d32f2f; color: white; border: none; padding: 10px; border-radius: 5px; font-size: 14px; cursor: pointer; font-weight: bold; }
+ .logout { display: block; text-align: center; margin: 20px 0; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 8px; color: #d32f2f; text-decoration: none; font-weight: bold; cursor: pointer; }
+ #msgBox { display: none; background: #c8e6c9; color: #1b5e20; padding: 10px; border-radius: 6px; text-align: center; font-weight: bold; margin-bottom: 15px; border: 1px solid #2e7d32; }
+ /* Print / PDF Styles */
+ @media print {
+ body { background: white !important; }
+ #loginScreen, .shayari-box, #viewerContainer, .search-box, .box-form, .logout, .action-btns, .del-btn, .all-pdf-btn, #siteSection { display: none !important; }
+ #portalScreen { display: block !important; max-width: 100%; padding: 0; }
+ .card { box-shadow: none; border: 1px solid #333; page-break-inside: avoid; }
+ }
+ </style>
+</head>
+<body>
+<div id="imgModal">
+ <h3 id="modalTitle" style="color:white; margin:0;">खतौनी / भू-नक्शा</h3>
+ <img id="modalImg" src="" alt="नक्शा">
+ <br>
+ <button class="modal-close" onclick="closeModal()">✖ बंद करें</button>
+</div>
+<div id="loginScreen">
+ <div class="box">
+ <h2>प्राइवेट भूलेख पोर्टल</h2>
+ <input type="password" id="passInput" placeholder="पासवर्ड डालें">
+ <button onclick="checkLogin()">खोलें</button>
+ <p id="errorMsg" style="color:red; font-weight:bold; display:none;">गलत पासवर्ड!</p>
+ </div>
+</div>
+<div id="portalScreen">
+ <div class="header">
+ <h2 style="margin:0;">मेरा निजी भूलेख पोर्टल</h2>
+ <p style="margin:5px 0 0 0; font-size:12px;">गाटा रिकॉर्ड, PDF डाउनलोड और सरकारी लिंक मैनेजर</p>
+ </div>
+ <div id="alertBanner">
+ <h4>आवश्यक सूचना: इन गाटा संख्याओं पर बैनामा / आदेश अलर्ट सक्रिय है!</h4>
+ <ul id="alertList"></ul>
+ </div>
+ <div class="shayari-box">
+ <p class="shayari-text" id="shayariDisplay"></p>
+ <button class="shayari-btn" onclick="nextShayari()">अगली शायरी</button>
+ </div>
+ <div id="msgBox"></div>
+ <div id="viewerContainer">
+ <div class="viewer-header">
+ <span id="viewerTitle">पोर्टल व्यूअर</span>
+ <button class="close-viewer" onclick="closeViewer()">✖ बंद करें</button>
+ </div>
+ <iframe id="portalFrame" src=""></iframe>
+ <div class="viewer-note">
+ यदि स्क्रीन खाली दिखे (सरकारी सुरक्षा के कारण), तो <a id="externalFallback" href="#" target="_blank" style="color:#1b5e20; font-weight:bold;">यहाँ क्लिक करके सीधे खोलें ↗</a>
+ </div>
+ </div>
+ <input type="text" id="searchInput" class="search-box" onkeyup="filterItems()" placeholder="गाटा संख्या, खातेदार का नाम या सेवा सर्च करें...">
+ <div id="recordSection" style="display:none;">
+ <div class="section-header">
+ <h3>मेरे सेव किए गए गाटा रिकॉर्ड</h3>
+ <button class="all-pdf-btn" onclick="downloadAllPDF()">सभी की PDF बनाएं</button>
+ </div>
+ <div id="recordList"></div>
+ </div>
+ <div id="siteSection">
+ <div class="section-header">
+ <h3>सरकारी व निजी वेबसाइट लिंक</h3>
+ </div>
+ <div id="siteList"></div>
+ </div>
+ <div class="box-form">
+ <h3 style="margin-top:0; font-size:16px;">+ नया गाटा सेव करें (PDF व अलर्ट के साथ)</h3>
+ <input type="text" id="recName" placeholder="खातेदार का नाम">
+ <input type="text" id="recGata" placeholder="गाटा / खसरा संख्या (जैसे: 145/2)">
+ <input type="text" id="recVillage" placeholder="गाँव व तहसील का नाम">
+ <input type="text" id="recArea" placeholder="रकबा / क्षेत्रफल (हेक्टेयर में)">
+ <label style="font-size:13px; font-weight:bold; color:#1b5e20;">निगरानी / बैनामा अलर्ट स्थिति:</label>
+ <select id="recStatus">
+ <option value="watch">निगरानी चालू (सामान्य स्थिति)</option>
+ <option value="alert">बैनामा / आदेश चढ़ा है (तुरंत सूचित करें)</option>
+ <option value="safe">सुरक्षित (कोई विवाद नहीं)</option>
+ </select>
+ <textarea id="recNote" rows="2" placeholder="बैनामा, हिस्सेदारी या आदेश का विवरण लिखें..."></textarea>
+ <input type="file" id="recImgInput" accept="image/*" style="display:none;" onchange="handleRecordImage(event)">
+ <label class="file-upload-label" for="recImgInput" id="recImgLabel">खतौनी या नक्शे की फोटो जोड़ें (PDF में भी आएगी)</label>
+ <button class="rec-btn" onclick="addRecord()">रिकॉर्ड सेव करें</button>
+ </div>
+ <div class="box-form" style="border-top: 4px solid #1976d2;">
+ <h3 style="margin-top:0; font-size:16px; color:#1565c0;">नया वेबसाइट लिंक जोड़ें</h3>
+ <input type="text" id="siteName" placeholder="वेबसाइट का नाम (जैसे: आधार कार्ड या राशन कार्ड)">
+ <input type="text" id="siteState" placeholder="श्रेणी / राज्य (जैसे: सरकारी सेवा)">
+ <input type="text" id="siteUrl" placeholder="वेबसाइट का लिंक पेस्ट करें (जैसे: uidai.gov.in)">
+ <label style="font-size:13px; font-weight:bold; color:#333;">लिंक कैसे खुलेगा?</label>
+ <select id="siteOpenMode">
+ <option value="external">सीधे Chrome / नए टैब में खोलें (सबसे बेस्ट)</option>
+ <option value="inapp">इसी साइट के अंदर बॉक्स में खोलें</option>
+ </select>
+ <button class="add-btn" onclick="addSite()">+ नया लिंक सेव करें</button>
+ </div>
+ <div class="box-form">
+ <h3 style="margin-top:0; font-size:16px;">बैकग्राउंड वॉलपेपर बदलें</h3>
+ <input type="file" id="wpInput" accept="image/*" style="display:none;" onchange="uploadWallpaper(event)">
+ <div class="wp-controls">
+ <button class="wp-add-btn" onclick="document.getElementById('wpInput').click()">नया वॉलपेपर चुनें</button>
+ <button class="wp-del-btn" onclick="deleteWallpaper()">वॉलपेपर हटाएं</button>
+ </div>
+ </div>
+ <div class="box-form">
+ <h3 style="margin-top:0; font-size:16px;">पासवर्ड बदलें</h3>
+ <input type="text" id="newPass" placeholder="नया पासवर्ड लिखें">
+ <button class="pass-btn" onclick="changePass()">पासवर्ड अपडेट करें</button>
+ </div>
+ <a class="logout" onclick="logout()">लॉगआउट करें</a>
+</div>
+<script>
+ const SHAYARIS = [
+ "“हर गाटा और खसरा में बसती है किसान की जान, भू-नक्शा से ही होती है अपनी ज़मीन की सही पहचान।”",
+ "“कागज़ के नक्शे पर खिंची लकीरें सिर्फ़ ज़मीन नहीं होतीं, ये पुरखों की मेहनत और मिट्टी का सम्मान होती हैं।”",
+ "“मेड़ से मेड़ मिले और साफ़ रहे हर हिसाब, भूलेख और नक्शे से दूर होते हैं ज़मीन के हर विवाद।”",
+ "“अपनी मिट्टी, अपना रकबा और अपनी खतौनी का मान रखो, डिजिटल भू-नक्शा से हर एक इंच का ज्ञान रखो।”",
+ "“ज़मीन का हर टुकड़ा एक कहानी कहता है, नक्शे की लकीरों में किसान का पसीना बहता है।”"
+ ];
+ let currentShayari = 0;
+ let tempRecordImage = "";
+ function nextShayari() {
+ currentShayari = (currentShayari + 1) % SHAYARIS.length;
+ document.getElementById('shayariDisplay').innerText = SHAYARIS[currentShayari];
+ }
+ const DEFAULT_DATA = {
+ password: "Krishna",
+ sites: [
+ {name: "UP खतौनी (रियल टाइम आदेश व बैनामा)", url: "https://upbhulekh.gov.in", state: "UP डायरेक्ट", mode: "external"},
+ {name: "UP भू-नक्शा (गाटा नंबर से नक्शा)", url: "https://upbhunaksha.gov.in", state: "UP डायरेक्ट", mode: "external"},
+ {name: "IGRS UP (रजिस्ट्री / बैनामा खोजें)", url: "https://igrsup.gov.in", state: "UP डायरेक्ट", mode: "external"},
+ {name: "RCCMS UP (दाखिल-खारिज व मुकदमा अलर्ट)", url: "https://up.nic.in", state: "सरकारी अलर्ट", mode: "external"}
+ ],
+ records: []
+ };
+ function getData() {
+ let saved = localStorage.getItem('bhulekh_data');
+ if (!saved) {
+ localStorage.setItem('bhulekh_data', JSON.stringify(DEFAULT_DATA));
+ return DEFAULT_DATA;
+ }
+ return JSON.parse(saved);
+ }
+ function saveData(data) {
+ try {
+ localStorage.setItem('bhulekh_data', JSON.stringify(data));
+ return true;
+ } catch (e) {
+ alert("स्टोरेज भर गया है! कृपया कुछ पुराने रिकॉर्ड या बड़ी फोटो हटाएं।");
+ return false;
+ }
+ }
+ function showMessage(text) {
+ let msg = document.getElementById('msgBox');
+ msg.innerText = text;
+ msg.style.display = 'block';
+ window.scrollTo({ top: 0, behavior: 'smooth' });
+ setTimeout(() => { msg.style.display = 'none'; }, 3500);
+ }
+ function downloadSinglePDF(index) {
+ let data = getData();
+ let rec = data.records[index];
+ if (!rec) return;
+ let printWin = window.open('', '_blank');
+ let statusText = rec.status === 'alert' ? 'बैनामा / आदेश अलर्ट सक्रिय' : (rec.status === 'watch' ? 'निगरानी चालू' : 'सुरक्षित');
+ printWin.document.write(`
+ <!DOCTYPE html>
+ <html lang="hi">
+ <head>
+ <meta charset="UTF-8">
+ <title>गाटा_${rec.gata}_रिपोर्ट</title>
+ <style>
+ body { font-family: Arial, sans-serif; padding: 30px; color: #222; }
+ .header { text-align: center; border-bottom: 3px solid #1b5e20; padding-bottom: 10px; margin-bottom: 20px; }
+ .header h1 { color: #1b5e20; margin: 0; font-size: 24px; }
+ table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+ th, td { border: 1px solid #666; padding: 12px; text-align: left; font-size: 15px; }
+ th { background-color: #e8f5e9; width: 35%; color: #1b5e20; }
+ .img-box { text-align: center; margin-top: 20px; }
+ .img-box img { max-width: 100%; max-height: 550px; border: 2px solid #333; }
+ .footer { margin-top: 30px; font-size: 12px; color: #666; text-align: center; }
+ </style>
+ </head>
+ <body>
+ <div class="header">
+ <h1>भूमि एवं खतौनी विवरण (व्यक्तिगत रिकॉर्ड)</h1>
+ <p>तारीख: ${new Date().toLocaleDateString('hi-IN')}</p>
+ <table>
+ <tr><th>खातेदार का नाम</th><td><b>${rec.name}</b></td></tr>
+ <tr><th>गाटा / खसरा संख्या</th><td><b>${rec.gata}</b></td></tr>
+ <tr><th>गाँव व तहसील</th><td>${rec.village}</td></tr>
+ <tr><th>रकबा / क्षेत्रफल</th><td>${rec.area}</td></tr>
+ <tr><th>वर्तमान स्थिति</th><td>${statusText}</td></tr>
+ <tr><th>विस्तृत विवरण / नोट</th><td>${rec.note || 'कोई अतिरिक्त विवरण नहीं'}</td></tr>
+ </table>
+ ${rec.image ? `<div class="img-box"><h3>संलग्न खतौनी / भू-नक्शा</h3><img src="${rec.image}"></div>` : ''}
+ <div class="footer">यह दस्तावेज़ निजी भूलेख पोर्टल द्वारा जनरेट किया गया है।</div>
+ <script>
+ window.onload = function() { window.print(); }
+ <\/script>
+ </body>
+ </html>
+ `);
+ printWin.document.close();
+ }
+ function downloadAllPDF() {
+ window.print();
+ }
+ function handleRecordImage(event) {
+ let file = event.target.files[0];
+ if (!file) return;
+ document.getElementById('recImgLabel').innerText = "फोटो प्रोसेस हो रही है...";
+ let reader = new FileReader();
+ reader.onload = function(e) {
+ let img = new Image();
+ img.onload = function() {
+ let canvas = document.createElement('canvas');
+ let maxW = 800;
+ let scale = maxW / img.width;
+ if (scale > 1) scale = 1;
+ canvas.width = img.width * scale;
+ canvas.height = img.height * scale;
+ let ctx = canvas.getContext('2d');
+ ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+ tempRecordImage = canvas.toDataURL('image/jpeg', 0.7);
+ document.getElementById('recImgLabel').innerText = "फोटो जुड़ गई है! (बदलने के लिए फिर चुनें)";
+ };
+ img.src = e.target.result;
+ };
+ reader.readAsDataURL(file);
+ }
+ function viewRecordPhoto(index) {
+ let data = getData();
+ let rec = data.records[index];
+ if (rec && rec.image) {
+ document.getElementById('modalTitle').innerText = `गाटा: ${rec.gata} (${rec.name})`;
+ document.getElementById('modalImg').src = rec.image;
+ document.getElementById('imgModal').style.display = 'block';
+ }
+ }
+ function closeModal() {
+ document.getElementById('imgModal').style.display = 'none';
+ document.getElementById('modalImg').src = '';
+ }
+ function openInApp(name, url) {
+ document.getElementById('viewerTitle').innerText = name;
+ document.getElementById('portalFrame').src = url;
+ document.getElementById('externalFallback').href = url;
+ document.getElementById('viewerContainer').style.display = 'block';
+ document.getElementById('viewerContainer').scrollIntoView({ behavior: 'smooth' });
+ }
+ function closeViewer() {
+ document.getElementById('viewerContainer').style.display = 'none';
+ document.getElementById('portalFrame').src = '';
+ }
+ function applySavedWallpaper() {
+ let wp = localStorage.getItem('bhulekh_wallpaper');
+ if (wp) {
+ document.body.style.backgroundImage = `url('${wp}')`;
+ } else {
+ document.body.style.backgroundImage = 'none';
+ document.body.style.backgroundColor = '#f1f8e9';
+ }
+ }
+ function uploadWallpaper(event) {
+ let file = event.target.files[0];
+ if (!file) return;
+ let reader = new FileReader();
+ reader.onload = function(e) {
+ try {
+ localStorage.setItem('bhulekh_wallpaper', e.target.result);
+ applySavedWallpaper();
+ showMessage("नया वॉलपेपर सेट हो गया!");
+ } catch (err) {
+ alert("यह फोटो बहुत बड़ी है! कृपया कोई छोटी फोटो चुनें।");
+ }
+ };
+ reader.readAsDataURL(file);
+ }
+ function deleteWallpaper() {
+ localStorage.removeItem('bhulekh_wallpaper');
+ applySavedWallpaper();
+ showMessage("वॉलपेपर हटा दिया गया है!");
+ }
+ function checkLogin() {
+ let inputPass = document.getElementById('passInput').value;
+ let data = getData();
+ if (inputPass === data.password) {
+ sessionStorage.setItem('logged_in', 'true');
+ openPortal();
+ } else {
+ document.getElementById('errorMsg').style.display = 'block';
+ }
+ }
+ function openPortal() {
+ document.getElementById('loginScreen').style.display = 'none';
+ document.getElementById('portalScreen').style.display = 'block';
+ document.getElementById('shayariDisplay').innerText = SHAYARIS[0];
+ renderData();
+ }
+ function logout() {
+ sessionStorage.removeItem('logged_in');
+ location.reload();
+ }
+ function toggleAlertStatus(index) {
+ let data = getData();
+ let rec = data.records[index];
+ if (rec.status === 'alert') {
+ rec.status = 'watch';
+ showMessage(`गाटा ${rec.gata} को सामान्य निगरानी में डाल दिया गया है।`);
+ } else {
+ rec.status = 'alert';
+ showMessage(`अलर्ट चालू! गाटा ${rec.gata} पर बैनामा/आदेश की चेतावनी लगा दी गई है।`);
+ }
+ saveData(data);
+ renderData();
+ }
+ function renderData() {
+ let data = getData();
+ let siteHTML = '';
+ data.sites.forEach((site, index) => {
+ let openBtn = site.mode === 'inapp' 
+ ? `<button class="btn" onclick="openInApp('${site.name}', '${site.url}')">यहीं खोलें ➔</button>`
+ : `<a href="${site.url}" target="_blank" class="btn-ext">खोलें ↗</a>`;
+ siteHTML += `
+ <div class="card filter-item" style="align-items:center;">
+ <div class="info">
+ <h3>${site.name}</h3>
+ <span>${site.state}</span>
+ </div>
+ <div style="display:flex; gap:5px; align-items:center;">
+ ${openBtn}
+ ${index > 3 ? `<button class="del-btn" onclick="deleteSite(${index})">X</button>` : ''}
+ </div>
+ </div>`;
+ });
+ document.getElementById('siteList').innerHTML = siteHTML;
+ let recSection = document.getElementById('recordSection');
+ let alertBanner = document.getElementById('alertBanner');
+ let alertList = document.getElementById('alertList');
+ let activeAlerts = [];
+ if (data.records && data.records.length > 0) {
+ recSection.style.display = 'block';
+ let recHTML = '';
+ data.records.forEach((rec, index) => {
+ let isAlert = rec.status === 'alert';
+ if (isAlert) {
+ activeAlerts.push(`गाटा संख्या <b>${rec.gata}</b> (${rec.name}, ग्राम: ${rec.village}) — ${rec.note || 'बैनामा / आदेश जाँचें'}`);
+ }
+ let badgeHTML = '';
+ if (isAlert) {
+ badgeHTML = `<span class="alert-badge">बैनामा / आदेश अलर्ट!</span>`;
+ } else if (rec.status === 'watch') {
+ badgeHTML = `<span class="watch-badge">निगरानी चालू</span>`;
+ } else {
+ badgeHTML = `<span>सुरक्षित</span>`;
+ }
+ recHTML += `
+ <div class="card filter-item ${isAlert ? 'card-alert' : ''}">
+ <div class="info">
+ <h3>गाटा: ${rec.gata} — ${rec.name}</h3>
+ ${badgeHTML}
+ <span>गाँव: ${rec.village} | रकबा: ${rec.area}</span>
+ ${rec.note ? `<p>${rec.note}</p>` : ''}
+ <div class="action-btns">
+ <button class="pdf-btn" onclick="downloadSinglePDF(${index})">PDF डाउनलोड</button>
+ <a href="https://upbhulekh.gov.in" target="_blank" class="check-btn" style="text-decoration:none;">स्थिति जांचें</a>
+ <button class="toggle-alert-btn" onclick="toggleAlertStatus(${index})">${isAlert ? 'अलर्ट हटाएं' : 'अलर्ट लगाएं'}</button>
+ ${rec.image ? `<button class="view-img-btn" onclick="viewRecordPhoto(${index})">नक्शा/खतौनी</button>` : ''}
+ </div>
+ </div>
+ <button class="del-btn" onclick="deleteRecord(${index})">हटाएं</button>
+ </div>`;
+ });
+ document.getElementById('recordList').innerHTML = recHTML;
+ } else {
+ recSection.style.display = 'none';
+ }
+ if (activeAlerts.length > 0) {
+ alertBanner.style.display = 'block';
+ alertList.innerHTML = activeAlerts.map(item => `<li>${item}</li>`).join('');
+ } else {
+ alertBanner.style.display = 'none';
+ }
+ }
+ function addRecord() {
+ let name = document.getElementById('recName').value.trim();
+ let gata = document.getElementById('recGata').value.trim();
+ let village = document.getElementById('recVillage').value.trim();
+ let area = document.getElementById('recArea').value.trim();
+ let status = document.getElementById('recStatus').value;
+ let note = document.getElementById('recNote').value.trim();
+ if (!name || !gata || !village || !area) return alert("कृपया नाम, गाटा, गाँव और रकबा जरूर भरें!");
+ let data = getData();
+ data.records.push({name, gata, village, area, status, note, image: tempRecordImage});
+ if (saveData(data)) {
+ document.getElementById('recName').value = '';
+ document.getElementById('recGata').value = '';
+ document.getElementById('recVillage').value = '';
+ document.getElementById('recArea').value = '';
+ document.getElementById('recNote').value = '';
+ document.getElementById('recImgInput').value = '';
+ document.getElementById('recImgLabel').innerText = 'खतौनी या नक्शे की फोटो जोड़ें (PDF में भी आएगी)';
+ tempRecordImage = "";
+ renderData();
+ showMessage("गाटा रिकॉर्ड सेव हो गया! अब आप इसकी PDF भी डाउनलोड कर सकते हैं।");
+ }
+ }
+ function addSite() {
+ let name = document.getElementById('siteName').value.trim();
+ let state = document.getElementById('siteState').value.trim() || "अन्य लिंक";
+ let url = document.getElementById('siteUrl').value.trim();
+ let mode = document.getElementById('siteOpenMode').value;
+ if (!name || !url) return alert("कृपया वेबसाइट का नाम और लिंक जरूर भरें!");
+ if (!url.startsWith('http://') && !url.startsWith('https://')) {
+ url = 'https://' + url;
+ }
+ let data = getData();
+ data.sites.push({name, state, url, mode});
+ saveData(data);
+ document.getElementById('siteName').value = '';
+ document.getElementById('siteState').value = '';
+ document.getElementById('siteUrl').value = '';
+ renderData();
+ showMessage("नया लिंक जोड़ दिया गया है! ऊपर लिस्ट में देखें।");
+ }
+ function deleteSite(index) {
+ let data = getData();
+ data.sites.splice(index, 1);
+ saveData(data);
+ renderData();
+ }
+ function deleteRecord(index) {
+ let data = getData();
+ data.records.splice(index, 1);
+ saveData(data);
+ renderData();
+ }
+ function changePass() {
+ let newPass = document.getElementById('newPass').value.trim();
+ if (!newPass) return alert("कृपया नया पासवर्ड लिखें!");
+ let data = getData();
+ data.password = newPass;
+ saveData(data);
+ document.getElementById('newPass').value = '';
+ showMessage("पासवर्ड बदल गया!");
+ }
+ function filterItems() {
+ let input = document.getElementById('searchInput').value.toLowerCase();
+ let cards = document.getElementsByClassName('filter-item');
+ for (let i = 0; i < cards.length; i++) {
+ let text = cards[i].innerText.toLowerCase();
+ cards[i].style.display = text.includes(input) ? 'flex' : 'none';
+ }
+ }
+ applySavedWallpaper();
+ if (sessionStorage.getItem('logged_in') === 'true') {
+ openPortal();
+ }
+</script>
+</body>
+</html>
