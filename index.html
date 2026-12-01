@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>मेरा निजी भूलेख पोर्टल</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            background-color: #f1f8e9; 
+            background-size: cover; 
+            background-position: center; 
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        /* Login Screen */
+        #loginScreen { text-align: center; padding: 60px 20px; background: rgba(27, 94, 32, 0.92); color: white; min-height: 100vh; box-sizing: border-box; }
+        .box { background: white; color: #333; padding: 25px; border-radius: 12px; max-width: 340px; margin: auto; box-shadow: 0 6px 15px rgba(0,0,0,0.3); }
+        .box input { width: 90%; padding: 12px; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 15px; text-align: center; }
+        .box button { width: 95%; padding: 12px; font-size: 16px; background: #2e7d32; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        
+        /* Portal Screen */
+        #portalScreen { display: none; padding: 15px; max-width: 650px; margin: auto; }
+        .header { background: rgba(27, 94, 32, 0.92); color: white; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        
+        /* Live Alert Banner */
+        #alertBanner {
+            display: none;
+            background: #ffebee;
+            border: 2px solid #d32f2f;
+            color: #b71c1c;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(211, 47, 47, 0.25);
+        }
+        #alertBanner h4 { margin: 0 0 5px 0; font-size: 15px; }
+        #alertBanner ul { margin: 5px 0 0 0; padding-left: 20px; font-size: 13px; font-weight: bold; }
+
+        /* Shayari Box */
+        .shayari-box {
+            background: rgba(255, 255, 255, 0.92);
+            border-left: 5px solid #2e7d32;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        .shayari-text { font-style: italic; color: #1b5e20; font-size: 14px; font-weight: bold; margin: 0 0 8px 0; line-height: 1.5; }
+        .shayari-btn { background: #e8f5e9; color: #1b5e20; border: 1px solid #2e7d32; padding: 4px 10px; border-radius: 15px; font-size: 11px; cursor: pointer; font-weight: bold; }
+
+        /* In-App Viewer */
+        #viewerContainer {
+            display: none;
+            background: white;
+            border: 3px solid #1b5e20;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .viewer-header {
+            background: #1b5e20;
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .close-viewer { background: #d32f2f; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        #portalFrame { width: 100%; height: 450px; border: none; background: #fff; }
+        .viewer-note { background: #fff3e0; color: #e65100; font-size: 12px; padding: 8px; text-align: center; border-top: 1px solid #ffe0b2; }
+
+        /* Image Modal */
+        #imgModal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            text-align: center;
+            padding: 15px;
+            box-sizing: border-box;
+            overflow: auto;
+        }
+        #imgModal img { max-width: 100%; max-height: 82vh; border-radius: 8px; margin-top: 10px; border: 2px solid white; }
+        .modal-close { background: #d32f2f; color: white; border: none; padding: 10px 20px; font-size: 15px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+
+        .search-box { width: 100%; padding: 12px; font-size: 16px; border: 2px solid #2e7d32; border-radius: 8px; box-sizing: border-box; margin-bottom: 15px; background: rgba(255,255,255,0.95); }
+        
+        .section-header {
+            background: rgba(255,255,255,0.92);
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: #1b5e20;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .section-header h3 { margin: 0; font-size: 16px; }
+        .all-pdf-btn { background: #d84315; color: white; border: none; padding: 6px 10px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; }
+
+        .card { background: rgba(255, 255, 255, 0.95); padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.15); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .card-alert { border-left: 6px solid #d32f2f; background: #fff8f8; }
+        .info { flex: 1; }
+        .info h3 { margin: 0 0 5px 0; font-size: 15px; color: #1b5e20; }
+        .info span { font-size: 11px; background: #c8e6c9; padding: 3px 8px; border-radius: 4px; color: #1b5e20; font-weight: bold; display: inline-block; margin-bottom: 4px; }
+        .alert-badge { background: #d32f2f !important; color: white !important; animation: blink 1.5s infinite; }
+        .watch-badge { background: #fff3e0 !important; color: #e65100 !important; border: 1px solid #ffb74d; }
+        @keyframes blink { 50% { opacity: 0.7; } }
+        
+        .info p { margin: 5px 0 0 0; font-size: 12px; color: #444; }
+        .action-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .btn { background: #2e7d32; color: white; padding: 8px 10px; border: none; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; }
+        .btn-ext { background: #1565c0; color: white; padding: 8px 10px; border: none; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-block; }
+        .pdf-btn { background: #c62828; color: white; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; cursor: pointer; font-weight: bold; }
+        .view-img-btn { background: #0277bd; color: white; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; cursor: pointer; font-weight: bold; }
+        .check-btn { background: #ef6c00; color: white; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; cursor: pointer; font-weight: bold; }
+        .toggle-alert-btn { background: #6a1b9a; color: white; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; cursor: pointer; font-weight: bold; }
+        .del-btn { background: #d32f2f; color: white; border: none; padding: 6px 9px; border-radius: 5px; font-size: 11px; cursor: pointer; white-space: nowrap; }
+        
+        .box-form { background: rgba(255, 255, 255, 0.95); padding: 15px; border-radius: 8px; margin-top: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.15); }
+        .box-form input[type="text"], .box-form input[type="url"], .box-form select, .box-form textarea { width: 100%; padding: 10px; margin: 5px 0 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-family: inherit; }
+        .file-upload-label { display: block; background: #e8f5e9; border: 2px dashed #2e7d32; color: #1b5e20; padding: 10px; text-align: center; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; margin-bottom: 10px; }
+        .add-btn { background: #1976d2; color: white; border: none; padding: 10px; width: 100%; border-radius: 5px; font-size: 15px; cursor: pointer; font-weight: bold; }
+        .rec-btn { background: #2e7d32; color: white; border: none; padding: 10px; width: 100%; border-radius: 5px; font-size: 15px; cursor: pointer; font-weight: bold; }
+        .pass-btn { background: #f57c00; color: white; border: none; padding: 10px; width: 100%; border-radius: 5px; font-size: 15px; cursor: pointer; font-weight: bold; }
+        
+        .wp-controls { display: flex; gap: 10px; margin-top: 8px; }
+        .wp-add-btn { flex: 1; background: #6a1b9a; color: white; border: none; padding: 10px; border-radius: 5px; font-size: 14px; cursor: pointer; font-weight: bold; }
+        .wp-del-btn { flex: 1; background: #d32f2f; color: white; border: none; padding: 10px; border-radius: 5px; font-size: 14px; cursor: pointer; font-weight: bold; }
+
+        .logout { display: block; text-align: center; margin: 20px 0; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 8px; color: #d32f2f; text-decoration: none; font-weight: bold; cursor: pointer; }
+        #msgBox { display: none; background: #c8e6c9; color: #1b5e20; padding: 10px; border-radius: 6px; text-align: center; font-weight: bold; margin-bottom: 15px; border: 1px solid #2e7d32; }
+
+        /* Print / PDF Styles */
+        @media print {
+            body { background: white !important; }
+            #loginScreen, .shayari-box, #viewerContainer, .search-box, .box-form, .logout, .action-btns, .del-btn, .all-pdf-btn, #siteSection { display: none !important; }
+            #portalScreen { display: block !important; max-width: 100%; padding: 0; }
+            .card { box-shadow: none; border: 1px solid #333; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- फुल स्क्रीन फोटो व्यूअर -->
+<div id="imgModal">
